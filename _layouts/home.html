@@ -1,21 +1,77 @@
 ---
 layout: default
 ---
+{%- assign first = site.posts | last -%}
+{%- assign latest = site.posts | first -%}
 <section class="intro">
   {{ content }}
 </section>
 
+{%- comment -%} 밭 — 첫 글부터 오늘까지 하루 한 고랑. 글을 쓴 날은 진하게. 그림은 스크립트가 그리고, 스크립트가 없으면 숫자만 남는다 {%- endcomment -%}
+<section class="field" aria-label="쓴 날 기록">
+  <p class="field-sum">{{ first.date | date: "%Y년 %-m월 %-d일" }}부터 <strong>{{ site.posts.size }}편</strong></p>
+  <div class="field-rows" id="field" hidden
+       data-days="{% for post in site.posts %}{{ post.date | date: '%Y-%m-%d' }}{% unless forloop.last %},{% endunless %}{% endfor %}"></div>
+  <p class="field-key" id="field-key" hidden><i class="on"></i> 쓴 날 <i></i> 쉰 날</p>
+</section>
+
+<section class="latest">
+  <p class="latest-label">가장 최근</p>
+  <a class="latest-card" href="{{ latest.url | relative_url }}">
+    <time datetime="{{ latest.date | date_to_xmlschema }}">{{ latest.date | date: "%-m월 %-d일" }}</time>
+    <h2>{{ latest.title }}</h2>
+    <p>{{ latest.excerpt | strip_html | truncate: 150 }}</p>
+    <span class="more">이어 읽기 →</span>
+  </a>
+</section>
+
 <section class="entries">
-  {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
-  {% for year in posts_by_year %}
-  <h2 class="year">{{ year.name }}</h2>
-  <ul class="post-list">
-    {% for post in year.items %}
+  {%- assign cur = "" -%}
+  {%- for post in site.posts offset: 1 -%}
+    {%- assign m = post.date | date: "%Y-%m" -%}
+    {%- if m != cur -%}
+      {%- unless cur == "" %}</ul>{% endunless %}
+      <h2 class="month"><span>{{ post.date | date: "%-m월" }}</span> <small>{{ post.date | date: "%Y" }}</small></h2>
+      <ul class="post-list">
+      {%- assign cur = m -%}
+    {%- endif %}
     <li>
-      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-m월 %-d일" }}</time>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d일" }}</time>
       <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
     </li>
-    {% endfor %}
+  {%- endfor %}
   </ul>
-  {% endfor %}
 </section>
+
+<script>
+  // 밭 그리기: 달마다 한 줄, 하루에 고랑 하나
+  (function () {
+    var box = document.getElementById('field');
+    if (!box) return;
+    var days = {};
+    box.dataset.days.split(',').forEach(function (d) { if (d) days[d] = true; });
+    var keys = Object.keys(days).sort();
+    if (!keys.length) return;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var d = new Date(keys[0] + 'T00:00:00'), end = new Date();
+    var row = null, month = -1;
+    while (d <= end) {
+      if (d.getMonth() !== month) {
+        month = d.getMonth();
+        row = document.createElement('div'); row.className = 'field-row';
+        var lab = document.createElement('span'); lab.className = 'field-m'; lab.textContent = (month + 1) + '월';
+        row.appendChild(lab);
+        var g = document.createElement('span'); g.className = 'field-g'; row.appendChild(g);
+        box.appendChild(row);
+      }
+      var key = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      var mark = document.createElement('i');
+      if (days[key]) mark.className = 'on';
+      mark.title = (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (days[key] ? '' : ' · 쉼');
+      row.lastChild.appendChild(mark);
+      d.setDate(d.getDate() + 1);
+    }
+    box.hidden = false;
+    document.getElementById('field-key').hidden = false;
+  })();
+</script>

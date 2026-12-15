@@ -161,9 +161,65 @@ body {
   margin: 2.4rem 0;
 }
 
-.post-nav { margin-top: 1.2rem; font-size: 0.9rem; }
-.post-nav a { color: var(--faint); text-decoration: none; }
-.post-nav a:hover { color: var(--accent); }
+
+/* ── 밭: 쓴 날 기록 ── */
+.field { margin-bottom: 3rem; }
+.field-sum { font-size: 0.9rem; color: var(--faint); margin-bottom: 0.9rem; }
+.field-sum strong { color: var(--ink); font-weight: 700; }
+.field-row { display: flex; align-items: center; gap: 0.8rem; height: 1.45rem; }
+.field-m { flex: none; width: 2.4rem; font-size: 0.74rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.field-g { display: flex; gap: 3px; align-items: center; }
+.field i, .field-key i {
+  display: inline-block; width: 4px; height: 13px; border-radius: 2px;
+  background: var(--line);
+}
+.field i.on, .field-key i.on { background: var(--accent); }
+.field-key { margin-top: 0.7rem; font-size: 0.74rem; color: var(--faint); }
+.field-key i { height: 10px; margin: 0 0.25rem 0 0.6rem; vertical-align: -1px; }
+.field-key i:first-child { margin-left: 0; }
+
+/* ── 가장 최근 ── */
+.latest { margin-bottom: 3.4rem; }
+.latest-label { font-size: 0.78rem; letter-spacing: 0.14em; color: var(--faint); margin-bottom: 0.6rem; }
+.latest-card {
+  display: block; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 1.4rem 1.5rem 1.3rem;
+  background: color-mix(in srgb, var(--line) 16%, transparent);
+  transition: border-color .2s, transform .2s;
+}
+.latest-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.latest-card time { font-size: 0.82rem; color: var(--faint); }
+.latest-card h2 { font-size: 1.3rem; line-height: 1.5; margin: 0.3rem 0 0.7rem; }
+.latest-card p { font-size: 0.93rem; color: color-mix(in srgb, var(--ink) 78%, var(--bg)); line-height: 1.8; }
+.latest-card .more { display: inline-block; margin-top: 0.8rem; font-size: 0.86rem; color: var(--accent); }
+
+/* ── 달별 목록 ── */
+.month { font-size: 1rem; font-weight: 700; margin: 2.4rem 0 0.6rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--line); }
+.month small { font-size: 0.78rem; font-weight: 400; color: var(--faint); margin-left: 0.3rem; }
+.post-list time { width: 2.8rem; }
+
+/* ── 글 ── */
+.post-meta { font-size: 0.86rem; color: var(--faint); }
+.post-meta span { margin-left: 0.2rem; }
+.read-line { position: fixed; inset: 0 0 auto; height: 3px; z-index: 5; }
+.read-line span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); opacity: .7; }
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 2rem; }
+.post-nav a {
+  display: block; text-decoration: none; color: var(--ink); font-size: 0.92rem; line-height: 1.55;
+  border: 1px solid var(--line); border-radius: 12px; padding: 0.85rem 1rem;
+}
+.post-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.post-nav small { display: block; font-size: 0.74rem; color: var(--faint); margin-bottom: 0.2rem; }
+.post-nav .next { text-align: right; grid-column: 2; }
+.back { margin-top: 1.4rem; font-size: 0.9rem; }
+.back a { color: var(--faint); text-decoration: none; }
+.back a:hover { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .latest-card { transition: none; }
+  .latest-card:hover { transform: none; }
+}
 
 /* ── 발 ── */
 .site-foot {
@@ -181,6 +237,10 @@ body {
   .wordmark { font-size: 1.7rem; }
   /* 목록은 줄 간격만 조금 벌린다 — 손가락으로 옆 글을 잘못 누르지 않게 */
   .post-list li { gap: 0.8rem; padding: 0.5rem 0; }
+  .field i { width: 3px; }
+  .field-g { gap: 2px; }
+  .post-nav { grid-template-columns: 1fr; }
+  .post-nav .next { grid-column: 1; }
 
   /* 인라인 링크(머리 차림표·발문)는 위쪽 여백만 키워 누를 면적을 넓힌다.
      인라인 요소라 줄 높이는 그대로고 밑줄 위치도 안 움직인다. */

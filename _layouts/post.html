@@ -1,14 +1,41 @@
 ---
 layout: default
 ---
+{%- comment -%} 읽는 시간: 한글은 공백 단위가 아니라 글자 단위로 센다 — 분당 약 500자 {%- endcomment -%}
+{%- assign chars = content | strip_html | strip_newlines | size -%}
+{%- assign minutes = chars | divided_by: 500 | plus: 1 -%}
+<div class="read-line" aria-hidden="true"><span id="read-bar"></span></div>
 <article class="post">
   <header class="post-head">
-    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y년 %-m월 %-d일" }}</time>
+    <p class="post-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y년 %-m월 %-d일" }}</time>
+      <span>· {{ minutes }}분</span>
+    </p>
     <h1>{{ page.title }}</h1>
   </header>
   <div class="post-body">
     {{ content }}
   </div>
   <div class="furrow end" aria-hidden="true"></div>
-  <nav class="post-nav"><a href="{{ '/' | relative_url }}">← 일기 목록</a></nav>
+  <nav class="post-nav">
+    {%- if page.previous %}
+    <a class="prev" href="{{ page.previous.url | relative_url }}"><small>전날</small>{{ page.previous.title }}</a>
+    {%- else %}<span></span>{%- endif %}
+    {%- if page.next %}
+    <a class="next" href="{{ page.next.url | relative_url }}"><small>다음 날</small>{{ page.next.title }}</a>
+    {%- endif %}
+  </nav>
+  <p class="back"><a href="{{ '/' | relative_url }}">← 일기 목록</a></p>
 </article>
+<script>
+  // 읽은 만큼 위쪽 고랑이 차오른다
+  (function () {
+    var bar = document.getElementById('read-bar');
+    if (!bar) return;
+    var tick = function () {
+      var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 1) + ')';
+    };
+    addEventListener('scroll', tick, { passive: true }); tick();
+  })();
+</script>
